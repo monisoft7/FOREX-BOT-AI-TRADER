@@ -1,0 +1,195 @@
+broker:
+  provider: mt5
+  terminal_path: "C:\\Program Files\\MetaTrader 5\\terminal64.exe"
+  login: 105547138
+  password:
+  password_env: MT5_PASSWORD
+  server: MetaQuotes-Demo
+
+data:
+  source: mt5
+  symbol: EURUSD
+  symbols: ["EURUSD", "USDJPY", "GBPUSD"]   # ترتيب افتراضي حسب نتائج الـpaper الحالية
+  symbol_aliases: []   # مثال للنفط: [XTIUSD, USOIL, WTICOUSD]
+  execution_timeframe: M5
+  trend_timeframes: ["M15", "H1"]
+  history_bars: 10000
+  min_rows_after_features: 500
+
+model:
+  enabled: true
+  horizon_bars: 6
+  min_train_size: 300
+  min_samples_per_class: 60
+  probability_threshold: 0.68
+  test_size: 0.3
+  neutral_zone_atr_multiplier: 0.35
+  cost_hurdle_multiplier: 1.25
+  min_target_move_pips: 2.0
+  use_sample_weights: true
+  registry_path: logs/model_registry.{symbol}.json
+  artifact_root: logs/model_store
+  inference_version:
+  drift_monitor_enabled: true
+  drift_lookback_rows: 120
+  max_feature_zscore: 3.0
+  max_drifted_features: 6
+
+news:
+  enabled: true
+  guest_mode: true
+  ignore_environment_proxies: true
+  fail_closed: true
+  paper_fail_closed: true
+
+risk:
+  base_risk_per_trade: 0.01
+  min_risk_per_trade: 0.005
+  max_risk_per_trade: 0.02
+
+  max_daily_drawdown: 0.03
+  max_total_drawdown: 0.10
+  max_consecutive_losses: 3
+  max_execution_failures_before_pause: 3
+  trading_pause_minutes_after_execution_failures: 30
+  execution_abort_if_slippage_exceeds_pips: 2.0
+
+  min_confidence: 0.7
+  min_reward_to_risk: 1.2
+
+  max_spread_pips: 2.0
+  min_stop_to_spread_ratio: 2.5
+
+  atr_stop_multiplier: 1.5
+  atr_take_profit_multiplier: 3.2
+  partial_take_profit_enabled: true
+  partial_take_profit_r_multiple: 1.0
+  partial_take_profit_fraction: 0.5
+
+  trailing_atr_multiplier: 1.4
+  break_even_r_multiple: 1.0
+  max_open_positions: 3
+
+runtime:
+  mode: paper
+  initial_balance: 10000
+  live_enabled: false
+  require_live_readiness: true
+
+  allow_short: true
+
+  session_start_hour: 6
+  session_end_hour: 20
+
+  trace_enabled: true
+  trace_file: logs/bot_trace.log
+
+  use_closed_candle_for_automated_modes: true
+  paper_symbol_scoped_paths: true
+  live_state_path: logs/live_state.json
+  live_journal_path: logs/live_journal.jsonl
+  paper_sleep_seconds: 300
+
+session:
+  enabled: true
+  timezone: UTC
+  allowed_weekdays: [0, 1, 2, 3, 4]
+  windows: [london, new_york, overlap]
+
+strategy:
+  min_score_gap: 0.10
+
+  min_execution_adx: 20
+  min_higher_tf_adx: 18
+
+  avoid_doji_entries: true
+  require_higher_tf_alignment: false
+
+  min_model_accuracy_for_influence: 0.55
+  neutralize_model_when_weak: true
+
+  strong_trend_adx: 26
+
+  max_entry_extension_atr: 1.2
+
+  overbought_rsi: 70
+  oversold_rsi: 30
+  model_disagreement_penalty: 0.07
+
+symbol_overrides:
+  EURUSD:
+    model:
+      probability_threshold: 0.66
+    risk:
+      min_confidence: 0.68
+    strategy:
+      min_score_gap: 0.09
+      min_execution_adx: 18
+      min_higher_tf_adx: 16
+    selector:
+      summary_profit_factor_tolerance: 0.07
+      summary_profit_factor_floor: 0.98
+  USDJPY:
+    model:
+      probability_threshold: 0.68
+    risk:
+      base_risk_per_trade: 0.006
+      min_risk_per_trade: 0.003
+      max_risk_per_trade: 0.010
+      min_confidence: 0.74
+    strategy:
+      min_score_gap: 0.13
+      min_execution_adx: 22
+      min_higher_tf_adx: 20
+  GBPUSD:
+    model:
+      probability_threshold: 0.64
+    risk:
+      min_confidence: 0.66
+    strategy:
+      min_score_gap: 0.09
+      min_execution_adx: 18
+      model_disagreement_penalty: 0.05
+      non_decisive_ml_disagreement_penalty_scale: 0.40
+      borderline_ml_disagreement_penalty_multiplier: 0.55
+      strong_technical_ml_retention_scale: 0.97
+      require_bullish_confirmation_for_strong_trend_buys: true
+    selector:
+      min_profit_factor: 1.00
+      max_drawdown: 0.10
+  XAUUSD:
+    backtest:
+      slippage_pips: 0.4
+    strategy:
+      require_bullish_confirmation_for_strong_trend_buys: true
+
+backtest:
+  default_spread_pips: 1.2
+  slippage_pips: 0.2
+  round_trip_commission_per_lot: 7.0
+
+live_readiness:
+  enabled: true
+  require_mt5_source: true
+  require_news_enabled: true
+  require_news_operational: true
+  require_model_drift_ok: true
+  require_broker_trade_health: true
+  broker_trade_health_lookback_days: 7
+  require_terminal_trade_allowed: true
+  require_account_trade_allowed: true
+  require_account_trade_expert: true
+  require_terminal_connected: true
+  block_on_demo_account: false
+  warn_on_demo_account: true
+  require_positive_margin_free: true
+  max_spread_pips: 2.0
+  require_selector_qualification: true
+  require_recent_selector_window_pass: true
+  require_paper_track_record: true
+  require_symbol_specific_paper_track_record: true
+  max_paper_report_age_hours: 72
+  min_paper_closed_trades: 20
+  min_paper_profit_factor: 1.1
+  min_paper_win_rate: 0.45
+  min_paper_net_realized_pnl: 0.0
